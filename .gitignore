@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+.env
+.ipynb_checkpoints/
+
+# Large datasets
+dataset/
+*.csv
+*.zip
+
+# Trained models and artifacts
+model/
+*.pkl
+*.joblib
+
+# Reports and generated documents
+report/
+*.pdf
+*.docx
+*.hwp
+*.hwpx
+*.html
+
+# Docker deployment files
+Dockerfile*
+docker-compose*.yml
+docker-compose*.yaml
+.dockerignore
+STREAMLIT_DEPLOY.md
+
+# Local/editor files
+.agents/
+.codex/
+.vscode/
+.idea/
+*.log
+Thumbs.db
+.DS_Store
