@@ -7,7 +7,7 @@ import streamlit as st
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "dataset"
+DATA_DIR = BASE_DIR / "../dataset"
 MODEL_DIR = BASE_DIR / "model"
 FAULTY_TEST_PATH = DATA_DIR / "TEP_Faulty_Testing.csv"
 THRESHOLD_PATH = MODEL_DIR / "randomforest_threshold_results.csv"
@@ -165,29 +165,30 @@ if missing_features:
     st.stop()
 
 st.subheader("1. 데이터 선택")
-left, right = st.columns([2, 1])
+st.write(
+    f"로드된 데이터: **{len(faulty_df):,}행**, "
+    f"컬럼: **{len(faulty_df.columns)}개**"
+)
 
-with left:
-    st.write(
-        f"로드된 데이터: **{len(faulty_df):,}행**, "
-        f"컬럼: **{len(faulty_df.columns)}개**"
-    )
-    preview_cols = META_COLUMNS + [sensor] + [c for c in feature_columns[:5] if c not in META_COLUMNS]
-    preview_cols = [c for c in preview_cols if c in faulty_df.columns]
-    st.dataframe(faulty_df[preview_cols].head(20), use_container_width=True)
+max_index = len(faulty_df) - 1
+row_index = st.slider(
+    "분석할 row index",
+    min_value=0,
+    max_value=max_index,
+    value=min(160, max_index),
+    step=1,
+)
 
-with right:
-    max_index = len(faulty_df) - 1
-    row_index = st.number_input(
-        "분석할 row index",
-        min_value=0,
-        max_value=max_index,
-        value=min(160, max_index),
-        step=1,
-    )
-    selected_row = faulty_df.iloc[int(row_index)]
-    st.write("선택 row 메타정보")
-    meta_view = {col: selected_row[col] for col in META_COLUMNS if col in faulty_df.columns}
+selected_row = faulty_df.iloc[int(row_index)]
+meta_view = {col: selected_row[col] for col in META_COLUMNS if col in faulty_df.columns}
+
+meta_cols = st.columns(4)
+meta_cols[0].metric("faultNumber", int(meta_view.get("faultNumber", 0)))
+meta_cols[1].metric("simulationRun", int(meta_view.get("simulationRun", 0)))
+meta_cols[2].metric("sample", int(meta_view.get("sample", 0)))
+meta_cols[3].metric(f"{sensor} 실제값", f"{float(selected_row[sensor]):.6f}")
+
+with st.expander("선택 row 메타정보 보기"):
     st.json(meta_view)
 
 st.subheader("2. 자동 입력 및 예측")
@@ -267,4 +268,3 @@ st.download_button(
     file_name=f"tep_detection_{sensor}_row_{int(row_index)}.csv",
     mime="text/csv",
 )
-
